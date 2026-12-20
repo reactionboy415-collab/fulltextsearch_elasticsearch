@@ -11,8 +11,10 @@ namespace OCA\FullTextSearch_Elasticsearch\Command;
 
 use Exception;
 use OC\Core\Command\Base;
+use OCA\FullTextSearch_Elasticsearch\ConfigLexicon;
 use OCA\FullTextSearch_Elasticsearch\Service\ConfigService;
 use Symfony\Component\Console\Input\InputArgument;
+
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
@@ -43,7 +45,12 @@ class Configure extends Base {
 			$this->configService->setConfig(json_decode($input->getArgument('json'), true));
 		}
 
-		$output->writeln(json_encode($this->configService->getConfig(), JSON_PRETTY_PRINT));
+		$config = $this->configService->getConfig();
+		if (isset($config[ConfigLexicon::ELASTIC_HOST]) && is_string($config[ConfigLexicon::ELASTIC_HOST])) {
+			$config[ConfigLexicon::ELASTIC_HOST] = preg_replace('#(?<=://)([^:@/]*):[^@/]*(?=@)#', '$1:***', $config[ConfigLexicon::ELASTIC_HOST]);
+		}
+
+		$output->writeln(json_encode($config, JSON_PRETTY_PRINT));
 		return self::SUCCESS;
 	}
 }
